@@ -1,0 +1,130 @@
+.destinations-page {
+  height: 100vh;
+  background: #1a1a1a;
+  padding: 120px 60px 40px;
+  color: #fff;
+  font-family: "Inter", sans-serif;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.destinations-title {
+  font-family: "Oswald", sans-serif;
+  font-size: 48px;
+  font-weight: 500;
+  margin-bottom: 16px;
+  color: #ecad29;
+}
+
+.filter-container {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+
+.filter-btn {
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.7);
+  border: none;
+  padding: 8px 20px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 13px;
+  transition: all 0.3s ease;
+}
+
+.filter-btn:hover {
+  background: rgba(236, 173, 41, 0.2);
+  color: #fff;
+}
+
+.filter-btn.active {
+  background: #ecad29;
+  color: #1a1a1a;
+}
+
+.destinations-grid {
+  flex: 1;
+  overflow-y: auto;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+
+  padding-right: 10px;
+}
+.destination-card {
+  height: 350px;
+  border-radius: 16px;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: transform 0.35s ease;
+  overflow: hidden;
+}
+
+.destination-card:hover {
+  transform: scale(1.03);
+}
+
+.destinations-grid::-webkit-scrollbar {
+  width: 8px;
+}
+
+.destinations-grid::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.05);
+  border-radius: 10px;
+}
+
+.destinations-grid::-webkit-scrollbar-thumb {
+  background: #ecad29;
+  border-radius: 10px;
+}
+
+.destination-region {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #ecad29;
+  font-weight: 600;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.destination-name {
+  font-family: "Oswald", sans-serif;
+  font-size: 28px;
+  margin: 0;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  .destinations-page {
+    padding: 100px 20px 30px;
+  }
+
+  .destinations-title {
+    font-size: 36px;
+  }
+
+  .destinations-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .destination-card {
+    height: 300px;
+  }
+}

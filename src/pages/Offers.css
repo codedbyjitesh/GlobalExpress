@@ -1,0 +1,131 @@
+.offers-container {
+  min-height: 100vh;
+  background-color: #1a1a1a;
+  padding: 120px 60px 40px;
+  color: #ffffff;
+  font-family: 'Inter', sans-serif;
+  box-sizing: border-box;
+}
+
+.offers-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: 48px;
+  font-weight: 500;
+  margin-bottom: 8px;
+  color: #ecad29;
+}
+
+.offers-subtitle {
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 40px;
+  max-width: 600px;
+  font-size: 15px;
+}
+
+/* Scrollable Grid */
+.offers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 30px;
+
+  max-height: calc(100vh - 280px);
+  overflow-y: auto;
+
+  padding-right: 12px;
+}
+
+/* Custom Scrollbar */
+.offers-grid::-webkit-scrollbar {
+  width: 8px;
+}
+
+.offers-grid::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+}
+
+.offers-grid::-webkit-scrollbar-thumb {
+  background: #ecad29;
+  border-radius: 10px;
+}
+
+.offers-grid::-webkit-scrollbar-thumb:hover {
+  background: #d89d25;
+}
+
+.offer-card {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 16px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  backdrop-filter: blur(10px);
+}
+
+.offer-discount {
+  color: #ecad29;
+  font-size: 36px;
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.offer-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.offer-description {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.67);
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.offer-code-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.offer-code {
+  font-family: 'Oswald', sans-serif;
+  letter-spacing: 2px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.copy-btn {
+  background: none;
+  border: none;
+  color: #ecad29;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.copy-btn:hover {
+  opacity: 0.8;
+}
+
+@media (max-width: 768px) {
+  .offers-container {
+    padding: 80px 20px 20px;
+  }
+
+  .offers-title {
+    font-size: 36px;
+  }
+
+  .offers-grid {
+    max-height: calc(100vh - 220px);
+  }
+}

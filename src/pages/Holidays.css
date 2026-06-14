@@ -1,0 +1,357 @@
+/*
+vars
+*/
+:root {
+		--carousel-transition-duration: 400ms;
+		--carousel-transition-ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+		--carousel-bg-color-rgb: 0, 0, 0;
+		--carousel-shadow-color-rgb: 128, 128, 128;
+		--carousel-item-width: 11.5rem;
+		--carousel-item-height: 17.5rem;
+		--carousel-item-hover-effect: 1.075;
+		--carousel-item-reflection-blur: 0.25rem;
+		--carousel-item-empty-color-rgb: 255, 255, 255;
+		--carousel-item-glow-color-rgb: 255, 255, 255;
+		--carousel-item-glow-size: 5rem;
+		--carousel-diameter: 50rem;
+		--carousel-3d-perspective: 1000px;
+		--carousel-3d-perspective-origin: 50% 30%;
+}
+
+/*
+ambient background
+*/
+.ambient-bg-container {
+		position: fixed;
+		inset: 0;
+		z-index: 0;
+		overflow: hidden;
+		background-color: #000;
+}
+
+/* Ambient background layer — fast smooth transition */
+.ambient-bg-layer {
+		position: absolute;
+		inset: 0;
+		background-size: cover;
+		background-position: center;
+		background-repeat: no-repeat;
+		transition: opacity 0.8s ease-in-out, filter 0.6s ease-in-out, transform 8s ease-in-out;
+		opacity: 0;
+		transform: scale(1.03);
+		z-index: 1;
+}
+
+.ambient-bg-layer.active {
+		opacity: 1;
+}
+
+/* On hover: show the image almost unblurred so it fills the screen */
+.ambient-bg-container.hovered .ambient-bg-layer {
+		filter: blur(1px) brightness(0.75);
+		transform: scale(1.04);
+}
+
+/* Idle: heavy blur, dark — acts as a subtle texture */
+.ambient-bg-container.idle .ambient-bg-layer {
+		filter: blur(25px) brightness(0.35);
+		transform: scale(1.06);
+}
+
+/* Overlay: gradient from dark-left (for text) to transparent-right on hover */
+.ambient-bg-overlay {
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(circle at center, transparent 30%, rgba(0, 0, 0, 0.6) 100%);
+		transition: background 0.6s ease;
+		z-index: 2;
+		pointer-events: none;
+}
+
+.ambient-bg-overlay.hovered {
+		background: linear-gradient(
+			to right,
+			rgba(0, 0, 0, 0.82) 0%,
+			rgba(0, 0, 0, 0.4) 45%,
+			rgba(0, 0, 0, 0.05) 100%
+		);
+}
+
+/*
+carousel
+*/
+.carousel {
+		--_diameter: var(--carousel-diameter);
+		--_radius: calc(var(--_diameter) / 2);
+		--_item-width: var(--carousel-item-width);
+		--_item-height: var(--carousel-item-height);
+		perspective: var(--carousel-3d-perspective);
+		perspective-origin: var(--carousel-3d-perspective-origin);
+		width: var(--_diameter);
+		height: var(--_diameter);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		transform: translate(-50%, -50%);
+		cursor: grab;
+		z-index: 10;
+}
+
+.carousel:active {
+		cursor: grabbing;
+}
+
+@media only screen and (max-width: 48rem) {
+		.carousel {
+				--_diameter: calc(var(--carousel-diameter) * 0.75);
+				--_item-width: calc(var(--carousel-item-width) * 0.75);
+				--_item-height: calc(var(--carousel-item-height) * 0.75);
+		}
+}
+
+@media only screen and (max-width: 32rem) {
+		.carousel {
+				--_diameter: calc(var(--carousel-diameter) * 0.6);
+				--_item-width: calc(var(--carousel-item-width) * 0.6);
+				--_item-height: calc(var(--carousel-item-height) * 0.6);
+		}
+}
+
+@media only screen and (max-width: 16rem) {
+		.carousel {
+				--_diameter: calc(var(--carousel-diameter) * 0.25);
+				--_item-width: calc(var(--carousel-item-width) * 0.25);
+				--_item-height: calc(var(--carousel-item-height) * 0.25);
+		}
+}
+
+.carousel .carousel-item-wrapper {
+		transform-style: preserve-3d;
+		width: inherit;
+		height: inherit;
+		list-style-type: none;
+		position: relative;
+		/* Rotation driven dynamically by JavaScript custom property --_rotation-angle */
+		transform: translateZ(calc(var(--_radius) * -1)) rotateY(var(--_rotation-angle, 0deg));
+}
+
+.carousel .carousel-item {
+		--_width: var(--_item-width);
+		--_height: var(--_item-height);
+		--_rotation: calc(360 / var(--_num-elements) * var(--_index) * 1deg);
+		left: calc(var(--_radius) - var(--_item-width) / 2);
+		top: calc(var(--_radius) - var(--_item-height) / 2);
+		transform: rotateY(var(--_rotation)) translateZ(var(--_radius));
+		transform-style: inherit;
+		width: var(--_width);
+		height: var(--_height);
+		transition: all var(--carousel-transition-duration) var(--carousel-transition-ease);
+		box-shadow: 0 0 var(--carousel-item-glow-size) transparent;
+		position: absolute;
+		border-radius: 8px;
+		overflow: visible;
+}
+
+.carousel .carousel-item:hover {
+		box-shadow: 0 0 var(--carousel-item-glow-size) rgb(var(--carousel-item-glow-color-rgb));
+		transform: rotateY(var(--_rotation)) translateZ(calc(var(--_radius) * var(--carousel-item-hover-effect)));
+}
+
+.carousel .carousel-item a {
+		display: block;
+		width: inherit;
+		height: inherit;
+		text-indent: -9999px;
+		background-color: rgba(var(--carousel-item-empty-color-rgb), 0.15);
+		background-image: var(--_image-url);
+		background-repeat: no-repeat;
+		background-position: center;
+		background-size: cover;
+		transition: filter var(--carousel-transition-duration) var(--carousel-transition-ease), border var(--carousel-transition-duration) var(--carousel-transition-ease);
+		border-radius: 8px;
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		filter: grayscale(80%) brightness(0.8);
+}
+
+.carousel .carousel-item:hover a {
+		filter: grayscale(0%) brightness(1);
+		border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.carousel .carousel-item::before {
+		content: '';
+		width: inherit;
+		height: inherit;
+		background-color: rgba(var(--carousel-item-empty-color-rgb), 0.15);
+		background-image: linear-gradient(to top, rgba(var(--carousel-bg-color-rgb), 0.25) 0%, rgba(var(--carousel-bg-color-rgb), 1.0) 75%), var(--_image-url);
+		background-repeat: no-repeat;
+		background-position: center;
+		background-size: cover;
+		pointer-events: none;
+		filter: blur(var(--carousel-item-reflection-blur)) grayscale(80%) brightness(0.8);
+		transition: filter var(--carousel-transition-duration) var(--carousel-transition-ease);
+		transform-style: inherit;
+		transform-origin: center bottom;
+		transform: rotateX(90deg) rotateZ(180deg) rotateY(180deg);
+		position: absolute;
+		border-radius: 8px;
+		opacity: 0.6;
+}
+
+.carousel .carousel-item:hover::before {
+		filter: blur(var(--carousel-item-reflection-blur)) grayscale(0%) brightness(1);
+		opacity: 0.8;
+}
+
+.carousel .carousel-ground {
+		--_width: var(--_diameter);
+		--_height: var(--_diameter);
+		--_rotation: 90deg;
+		left: calc(var(--_radius) - var(--_width) / 2);
+		top: calc(var(--_radius) - var(--_height) / 2);
+		transform: rotateX(var(--_rotation)) translateZ(calc(var(--_item-height) / -2));
+		width: var(--_width);
+		height: var(--_height);
+		border-radius: 50%;
+		background: radial-gradient(rgba(var(--carousel-shadow-color-rgb), 0.4) 15% , rgba(var(--carousel-bg-color-rgb), 0) 60%);
+		opacity: 0.5;
+		transition: opacity var(--carousel-transition-duration) var(--carousel-transition-ease);
+		position: absolute;
+}
+
+.carousel .carousel-item-wrapper:has(.carousel-item:hover) .carousel-ground {
+		opacity: 0.75;
+}
+
+/* ===================================
+   Holiday Hero Content
+=================================== */
+
+.holiday-info {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding-left: 8%;
+    z-index: 9999;
+    pointer-events: none;
+}
+
+.holiday-info-content {
+    max-width: 650px;
+    color: #ffffff;
+    animation: fadeUp 0.8s ease forwards;
+}
+
+.holiday-info-place {
+    display: inline-block;
+    margin-bottom: 18px;
+    font-size: 0.9rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: #ecad29;
+}
+
+.holiday-info-title {
+    font-size: clamp(3rem, 7vw, 6rem);
+    line-height: 0.9;
+    font-weight: 800;
+    margin: 0 0 24px;
+    color: #ffffff;
+    text-transform: uppercase;
+    text-shadow: 0 5px 30px rgba(0, 0, 0, 0.45);
+}
+
+.title-accent {
+    display: block;
+    color: #ecad29;
+}
+
+.holiday-info-desc {
+    max-width: 550px;
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.88);
+    margin: 0;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+}
+
+/* ===================================
+   Animations
+=================================== */
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===================================
+   Responsive
+=================================== */
+
+@media (max-width: 1024px) {
+    .holiday-info {
+        padding-left: 6%;
+    }
+
+    .holiday-info-title {
+        font-size: 4rem;
+    }
+
+    .holiday-info-desc {
+        font-size: 1rem;
+        max-width: 450px;
+    }
+}
+
+@media (max-width: 768px) {
+    .holiday-info {
+        justify-content: center;
+        text-align: center;
+        padding: 0 24px;
+    }
+
+    .holiday-info-content {
+        max-width: 100%;
+    }
+
+    .holiday-info-title {
+        font-size: 3rem;
+    }
+
+    .holiday-info-desc {
+        max-width: 100%;
+    }
+
+    .title-accent {
+        display: inline;
+    }
+}
+
+@media (max-width: 480px) {
+    .holiday-info-title {
+        font-size: 2.2rem;
+    }
+
+    .holiday-info-place {
+        font-size: 0.8rem;
+        letter-spacing: 2px;
+    }
+
+    .holiday-info-desc {
+        font-size: 0.95rem;
+        line-height: 1.7;
+    }
+}
